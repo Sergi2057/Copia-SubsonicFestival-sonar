@@ -5,9 +5,10 @@ import logging
 from contextlib import asynccontextmanager
 import httpx
 from fastapi import FastAPI, Request
+from config.cabeceras_seguridad import configurar_cabeceras_seguridad
 from config.cors_config import configurar_cors
 from config.errores import configurar_errores
-from config.settings import MODO_AUTENTICACION, NOMBRE_SERVICIO, PUERTO, SERVICIOS
+from config.settings import DOCS_HABILITADOS, MODO_AUTENTICACION, NOMBRE_SERVICIO, PUERTO, SERVICIOS
 from controller import proxy_controller
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s [%(name)s] %(message)s")
@@ -33,10 +34,14 @@ app = FastAPI(
     description="Comprueba el token de Firebase, añade la identidad del usuario (X-User-Id, X-User-Rol, "
                 "X-User-Email) y reenvía cada /api/v1/... al microservicio que la atiende.",
     lifespan=lifespan,
+    docs_url="/docs" if DOCS_HABILITADOS else None,
+    redoc_url=None,
+    openapi_url="/openapi.json" if DOCS_HABILITADOS else None,
 )
 
 configurar_cors(app)
 configurar_errores(app)
+configurar_cabeceras_seguridad(app)
 
 
 @app.get("/salud", tags=["Infraestructura"], summary="Estado del gateway y de cada microservicio")
