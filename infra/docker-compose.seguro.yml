@@ -19,3 +19,7 @@ services:
   analitica-mongo: { ports: !reset [] }
   escaleta-redis:  { ports: !reset [] }
   analitica-redis: { ports: !reset [] }
+
+  gateway:
+    environment:
+      MODO_AUTENTICACION: firebase
