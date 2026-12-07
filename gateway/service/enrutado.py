@@ -69,8 +69,11 @@ async def reenviar(cliente: httpx.AsyncClient, request: Request, ruta: str,
         log.warning("%s no disponible: %s", servicio, e)
         raise ErrorApi(503, "SERVICIO_NO_DISPONIBLE", f"{servicio} no está disponible", {"servicio": servicio})
 
-    # aiter_bytes entrega el cuerpo ya descomprimido, así que content-encoding no se reenvía
+    # aiter_bytes entrega el cuerpo ya descomprimido, así que content-encoding no se reenvía.
+    # Las cabeceras CORS de los microservicios (allow_origins=["*"]) tampoco: manda el CORS del gateway.
+    # Tampoco "server", que revela el servidor interno de cada microservicio
     cabeceras = {k: v for k, v in respuesta.headers.items()
-                 if k.lower() not in CABECERAS_DE_SALTO | {"content-encoding"}}
+                 if k.lower() not in CABECERAS_DE_SALTO | {"content-encoding", "server"}
+                 and not k.lower().startswith("access-control-")}
     return StreamingResponse(respuesta.aiter_bytes(), status_code=respuesta.status_code, headers=cabeceras,
                              background=BackgroundTask(respuesta.aclose))

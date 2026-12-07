@@ -40,6 +40,9 @@ FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "subsonicfestivall3g1")
 CORS_ORIGENES = [o.strip() for o in os.getenv(
     "CORS_ORIGENES", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
 
+# /docs y /openapi.json solo si se piden expresamente (nunca en producción): dan el mapa completo de la API
+DOCS_HABILITADOS = os.getenv("DOCS_HABILITADOS", "false").lower() == "true"
+
 # Segundos de espera a un microservicio (el SSE de la escaleta no tiene límite de lectura)
 TIEMPO_CONEXION = float(os.getenv("TIEMPO_CONEXION", "3"))
 TIEMPO_RESPUESTA = float(os.getenv("TIEMPO_RESPUESTA", "15"))

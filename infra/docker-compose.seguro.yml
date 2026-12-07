@@ -1,0 +1,25 @@
+# Despliegue endurecido (SRT, actividad 5.2): solo el API Gateway (8000) queda accesible desde el equipo.
+#
+#   docker compose -f docker-compose.global.yml -f docker-compose.seguro.yml up -d --build
+#
+# Motivo: los microservicios confían en las cabeceras X-User-Id / X-User-Rol que pone el gateway. Si sus puertos
+# están publicados, cualquiera puede llamarlos directamente y hacerse pasar por administrador (prueba M3 con ZAP).
+# Las bases de datos y Redis tampoco necesitan estar fuera de la red interna "subsonic".
+# prueba_integracion.py llama a los servicios por su puerto, así que para ejecutarla hay que usar solo el global.
+services:
+  ms-escaleta:     { ports: !reset [] }
+  ms-espacios:     { ports: !reset [] }
+  ms-usuarios:     { ports: !reset [] }
+  ms-tienda:       { ports: !reset [] }
+  ms-analitica:    { ports: !reset [] }
+  escaleta-db:     { ports: !reset [] }
+  espacios-db:     { ports: !reset [] }
+  usuarios-db:     { ports: !reset [] }
+  tienda-db:       { ports: !reset [] }
+  analitica-mongo: { ports: !reset [] }
+  escaleta-redis:  { ports: !reset [] }
+  analitica-redis: { ports: !reset [] }
+
+  gateway:
+    environment:
+      MODO_AUTENTICACION: firebase
